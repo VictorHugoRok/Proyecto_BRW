@@ -3,6 +3,15 @@
 Este proyecto permite buscar en un índice de Apache Solr que
 se alimenta con páginas rastreadas, archivos importados y un corpus de demostración.
 
+Integrantes:
+
+| Nombre | Foto |
+|--------|------|
+| Ek Raigoza Carlos Roberto | ![foto](https://github.com/CarlosEkRaigoza/BRIW-2026/raw/main/fotos/Carlos_E.png) |
+| Johnson Dorantes Tyrone Julian | ![foto](https://github.com/CarlosEkRaigoza/BRIW-2026/raw/main/fotos/Tyron_J.jpeg) |
+| Rosado Koyoc Victor Hugo | ![foto](https://github.com/CarlosEkRaigoza/BRIW-2026/raw/main/fotos/Victor_R.jpeg) |
+
+
 ## 1. Tecnologías
 
 | Tecnología | Uso en el proyecto |
