@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <luceneMatchVersion>10.3.1</luceneMatchVersion>
+  <schemaFactory class="ClassicIndexSchemaFactory"/>
+  <updateHandler class="solr.DirectUpdateHandler2">
+    <updateLog/>
+    <autoCommit><maxTime>15000</maxTime><openSearcher>false</openSearcher></autoCommit>
+  </updateHandler>
+  <requestHandler name="/select" class="solr.SearchHandler">
+    <arr name="last-components"><str>spellcheck</str></arr>
+  </requestHandler>
+  <requestHandler name="/analysis/field" class="solr.FieldAnalysisRequestHandler"/>
+  <searchComponent name="suggest" class="solr.SuggestComponent">
+    <lst name="suggester">
+      <str name="name">brw</str>
+      <str name="lookupImpl">AnalyzingInfixLookupFactory</str>
+      <str name="dictionaryImpl">DocumentDictionaryFactory</str>
+      <str name="field">sugerencias</str>
+      <str name="suggestAnalyzerFieldType">text_es_ligero</str>
+      <str name="minPrefixChars">2</str>
+      <str name="highlight">false</str>
+      <str name="buildOnStartup">true</str>
+      <str name="buildOnCommit">true</str>
+    </lst>
+  </searchComponent>
+  <requestHandler name="/suggest" class="solr.SearchHandler">
+    <lst name="defaults">
+      <bool name="suggest">true</bool>
+      <str name="suggest.dictionary">brw</str>
+      <int name="suggest.count">6</int>
+    </lst>
+    <arr name="components"><str>suggest</str></arr>
+  </requestHandler>
+  <searchComponent name="spellcheck" class="solr.SpellCheckComponent">
+    <str name="queryAnalyzerFieldType">text_es_ligero</str>
+    <lst name="spellchecker">
+      <str name="name">brw</str>
+      <str name="field">ortografia</str>
+      <str name="classname">solr.DirectSolrSpellChecker</str>
+      <int name="minPrefix">1</int>
+      <int name="minQueryLength">3</int>
+      <float name="accuracy">0.5</float>
+    </lst>
+  </searchComponent>
+</config>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "demo-energia-solar",
+    "titulo": "Energía solar en viviendas",
+    "descripcion": "La generación eléctrica a partir de la luz solar en casa.",
+    "palabras_clave": "energía solar, instalación doméstica, paneles",
+    "contenido": "La energía solar aprovecha la luz del día para producir electricidad. La orientación del tejado y las sombras cercanas ayudan a estimar la generación de un sistema doméstico.",
+    "categoria": "energía"
+  },
+  {
+    "id": "demo-fotovoltaica",
+    "titulo": "Qué mide un panel fotovoltaico",
+    "descripcion": "Potencia, energía acumulada y rendimiento de un módulo.",
+    "palabras_clave": "panel, energía fotovoltaica, medición",
+    "contenido": "La energía fotovoltaica convierte la radiación en corriente eléctrica. Distinga la potencia registrada en un instante de los kilovatios hora acumulados durante la jornada.",
+    "categoria": "energía"
+  },
+  {
+    "id": "demo-solar-taller",
+    "titulo": "Cuaderno de un taller solar",
+    "descripcion": "Registro de mediciones en un taller escolar.",
+    "palabras_clave": "energía solar, experimento, observación",
+    "contenido": "En el taller de energía solar se registraron tres alturas del Sol y la lectura del panel a cada hora. El cuaderno conserva también las horas nubladas para comparar los resultados.",
+    "categoria": "educación"
+  },
+  {
+    "id": "demo-movilidad",
+    "titulo": "Planificar un viaje en coche eléctrico",
+    "descripcion": "Factores que influyen en la autonomía durante un viaje.",
+    "palabras_clave": "coche eléctrico, movilidad",
+    "contenido": "Antes de viajar en coche eléctrico conviene localizar estaciones de recarga y estimar el consumo según la distancia, la velocidad y el desnivel del itinerario.",
+    "categoria": "movilidad"
+  },
+  {
+    "id": "demo-biblioteca",
+    "titulo": "Cómo buscar en una biblioteca digital",
+    "descripcion": "Palabras clave, frases y filtros en un catálogo.",
+    "palabras_clave": "búsqueda, catálogo, búsqueda booleana",
+    "contenido": "Una biblioteca digital permite buscar documentos por tema y título. Las frases entre comillas conservan el orden de las palabras y las facetas permiten revisar conjuntos por categoría.",
+    "categoria": "información"
+  },
+  {
+    "id": "demo-aves",
+    "titulo": "Observación de aves desde el mirador",
+    "descripcion": "Un recorrido corto por un parque vecinal.",
+    "palabras_clave": "mirador, aves urbanas, campo",
+    "contenido": "Desde el mirador se escuchan mirlos antes del amanecer. Lleve una brújula de campo y anote en qué dirección se desplaza cada bandada.",
+    "categoria": "naturaleza"
+  }
+]

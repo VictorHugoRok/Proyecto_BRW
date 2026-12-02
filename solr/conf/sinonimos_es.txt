@@ -1,0 +1,6 @@
+automovil, coche
+automoviles, coches
+computadora, ordenador
+computadoras, ordenadores
+energia solar, energia fotovoltaica
+energias solares, energias fotovoltaicas

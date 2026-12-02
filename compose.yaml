@@ -1,0 +1,76 @@
+name: brw
+services:
+  solr:
+    image: solr:10.1.0-slim@sha256:64cad6c7048baf9ce2387f6ba0fffa8e6d8b5e3a6cf2cf7b48cc667ec63b3001
+    command: ["solr-precreate", "brw", "/brw-config"]
+    environment:
+      SOLR_HEAP: 384m
+      SOLR_HOST_BIND: 0.0.0.0
+    volumes:
+      - solr_data:/var/solr
+      - ./solr:/brw-config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8983/solr/brw/select?q=*:*&rows=0"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 150s
+    networks: [storage]
+    mem_limit: 768m
+  api:
+    build: ./backend
+    environment:
+      SOLR_URL: http://solr:8983/solr/brw
+      TIKA_URL: http://tika:9998
+      BRW_ALLOWED_ORIGINS: ${BRW_ALLOWED_ORIGINS:-}
+      BRW_DATA_DIR: /data
+      BRW_BOOSTS: ${BRW_BOOSTS:-5,3,2,1}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - jobs_data:/data
+    depends_on:
+      solr:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/salud', timeout=10)"]
+      interval: 5s
+      timeout: 12s
+      retries: 20
+      start_period: 180s
+    networks: [application, storage, extraction]
+    mem_limit: 512m
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${BRW_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/salud"]
+      interval: 5s
+      timeout: 12s
+      retries: 20
+      start_period: 60s
+    networks: [application]
+    mem_limit: 128m
+  tika:
+    image: apache/tika:3.4.0.0@sha256:9f3e5bb9da4229a971a4839416b3204499f20668ee834fa741a6a7504bbea7bf
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx384m"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9998; printf 'GET /version HTTP/1.0\\r\\n\\r\\n' >&3; read -r status <&3; [[ \"$$status\" == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [extraction]
+    mem_limit: 768m
+volumes:
+  solr_data:
+  jobs_data:
+networks:
+  application:
+  storage:
+    internal: true
+  extraction:
+    internal: true

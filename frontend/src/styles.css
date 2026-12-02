@@ -1,0 +1,54 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172c30; background: #f5f7f3; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; border: 1px solid #c7d4ce; background: #fff; color: #173e3e; border-radius: .5rem; padding: .65rem .9rem; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #b96835; outline-offset: 3px; }
+.masthead { background: #153a39; color: white; }
+.masthead-inner { max-width: 75rem; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: .85rem clamp(.9rem, 3vw, 2.5rem); gap: .5rem; }
+.masthead button { background: transparent; color: #f5f7f3; border-color: transparent; }
+.masthead nav { display: flex; gap: .2rem; }
+.masthead .activo { border-color: #779f91; }
+.marca { font-weight: 850; font-size: 1.65rem; letter-spacing: -.085em; padding: 0 .35rem; }
+.marca span { color: #edb182; }
+main { max-width: 64rem; margin: auto; padding: clamp(1rem, 5vw, 3.8rem); }
+h1 { margin: 0 0 1.4rem; font-family: Georgia, serif; font-size: clamp(2rem, 5vw, 3.7rem); letter-spacing: -.055em; }
+h2 { margin: .3rem 0; font-size: 1.3rem; }
+.busqueda-form, .controles { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+input { min-width: 0; border: 1px solid #adbbb6; border-radius: .55rem; padding: .8rem .9rem; background: white; color: #162b38; }
+.entrada-busqueda { flex: 1 1 12rem; position: relative; }
+.entrada-busqueda input { width: 100%; }
+.sugerencias { position: absolute; z-index: 1; list-style: none; padding: .3rem; margin: .3rem 0 0; width: 100%; background: #fff; border: 1px solid #cbd7d0; border-radius: .65rem; box-shadow: 0 .3rem .7rem #153a3920; }
+.sugerencias button { border-color: transparent; text-align: left; width: 100%; }
+.sugerencias button:hover { background: #edf4ee; }
+.primario { color: #fff; background: #245b52; border-color: #245b52; padding: .8rem 1.15rem; font-weight: 700; }
+.control-sinonimos { display: inline-flex; align-items: center; gap: .38rem; color: #31554a; }
+.control-sinonimos input { accent-color: #245b52; }
+.total { margin-top: 2rem; color: #445e57; }
+.resultados-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.resultados { list-style: none; padding: 0; }
+.resultados-layout { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 2rem; }
+.resultados-layout aside { border: 1px solid #cbd7d0; padding: 1rem; border-radius: .65rem; background: white; align-self: start; }
+.resultados-layout ol { margin-top: 0; }
+.faceta { margin-top: 1rem; }
+.faceta h3 { font-size: .88rem; margin: .4rem 0; }
+.faceta button { width: 100%; border-color: transparent; background: #f5f7f3; display: flex; justify-content: space-between; gap: .3rem; text-align: left; overflow-wrap: anywhere; margin-top: .2rem; padding: .45rem; }
+.faceta button[aria-pressed="true"] { background: #d6e9db; }
+@media (max-width: 680px) { .resultados-layout { grid-template-columns: 1fr; gap: 1rem; } }
+.resultados li { padding: 1rem 0; border-top: 1px solid #cbd7d0; }
+.resultados p { line-height: 1.6; margin: .25rem 0; }
+.fragmento mark { border-radius: .18rem; color: #213b32; background: #f5d8a5; }
+.origen { color: #4a665d; font-size: .89rem; overflow-wrap: anywhere; }
+a { color: #1a6357; text-underline-offset: .19em; }
+.panel { display: grid; gap: .55rem; padding: 1.2rem; max-width: 40rem; border: 1px solid #cbd7d0; border-radius: .65rem; background: white; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.4rem; border-bottom: 1px solid #cbd7d0; padding-bottom: .65rem; }
+.admin-tabs button[aria-pressed="true"] { color: #fff; background: #245b52; border-color: #245b52; }
+.panel label { font-weight: 630; }
+.panel input[type=number] { width: 6rem; }
+.documentos-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.documentos-heading p { margin: .25rem 0 0; }
+.documentos-indexados h3 { margin: 0 0 .4rem; font-size: 1.05rem; overflow-wrap: anywhere; }
+.documento-meta { display: flex; flex-wrap: wrap; gap: .25rem .8rem; color: #4a665d; font-size: .89rem; }
+.mensaje { color: #783b25; overflow-wrap: anywhere; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema name="brw" version="1.7">
+  <uniqueKey>id</uniqueKey>
+  <similarity class="solr.BM25SimilarityFactory"/>
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="long" class="solr.LongPointField" docValues="true"/>
+  <fieldType name="date" class="solr.DatePointField" docValues="true"/>
+  <fieldType name="text_es" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <charFilter class="solr.MappingCharFilterFactory" mapping="vocales_es.txt"/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="stopwords_es.txt" ignoreCase="false"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <fieldType name="text_es_ligero" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <charFilter class="solr.MappingCharFilterFactory" mapping="vocales_es.txt"/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <fieldType name="text_es_sinonimos" class="solr.TextField" positionIncrementGap="100">
+    <analyzer type="index">
+      <charFilter class="solr.MappingCharFilterFactory" mapping="vocales_es.txt"/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.StopFilterFactory" words="stopwords_es.txt" ignoreCase="false"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+    <analyzer type="query">
+      <charFilter class="solr.MappingCharFilterFactory" mapping="vocales_es.txt"/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.SynonymGraphFilterFactory" synonyms="sinonimos_es.txt" expand="true"/>
+      <filter class="solr.StopFilterFactory" words="stopwords_es.txt" ignoreCase="false"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+  <field name="id" type="string" indexed="true" stored="true" required="true"/>
+  <field name="_version_" type="long" indexed="false" stored="false"/>
+  <field name="titulo" type="text_es" indexed="true" stored="true"/>
+  <field name="contenido" type="text_es" indexed="true" stored="true"/>
+  <field name="descripcion" type="text_es" indexed="true" stored="true"/>
+  <field name="palabras_clave" type="text_es" indexed="true" stored="true"/>
+  <field name="url" type="string" indexed="false" stored="true"/>
+  <field name="dominio" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="categoria" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="idioma" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="tipo" type="string" indexed="true" stored="true" docValues="true"/>
+  <field name="indexado" type="date" indexed="true" stored="true"/>
+  <field name="indexado_dia" type="string" indexed="true" stored="false" docValues="true"/>
+  <field name="profundidad" type="long" indexed="false" stored="true"/>
+  <field name="titulo_frase" type="text_es_ligero" indexed="true" stored="false"/>
+  <field name="contenido_frase" type="text_es_ligero" indexed="true" stored="false"/>
+  <field name="descripcion_frase" type="text_es_ligero" indexed="true" stored="false"/>
+  <field name="palabras_clave_frase" type="text_es_ligero" indexed="true" stored="false"/>
+  <field name="sugerencias" type="text_es_ligero" indexed="true" stored="true"/>
+  <field name="ortografia" type="text_es_ligero" indexed="true" stored="false" multiValued="true"/>
+  <field name="titulo_sinonimos" type="text_es_sinonimos" indexed="true" stored="false"/>
+  <field name="contenido_sinonimos" type="text_es_sinonimos" indexed="true" stored="false"/>
+  <field name="descripcion_sinonimos" type="text_es_sinonimos" indexed="true" stored="false"/>
+  <field name="palabras_clave_sinonimos" type="text_es_sinonimos" indexed="true" stored="false"/>
+  <copyField source="titulo" dest="titulo_frase"/>
+  <copyField source="contenido" dest="contenido_frase"/>
+  <copyField source="descripcion" dest="descripcion_frase"/>
+  <copyField source="palabras_clave" dest="palabras_clave_frase"/>
+  <copyField source="titulo" dest="sugerencias"/>
+  <copyField source="titulo" dest="ortografia"/>
+  <copyField source="contenido" dest="ortografia"/>
+  <copyField source="palabras_clave" dest="ortografia"/>
+  <copyField source="titulo" dest="titulo_sinonimos"/>
+  <copyField source="contenido" dest="contenido_sinonimos"/>
+  <copyField source="descripcion" dest="descripcion_sinonimos"/>
+  <copyField source="palabras_clave" dest="palabras_clave_sinonimos"/>
+</schema>

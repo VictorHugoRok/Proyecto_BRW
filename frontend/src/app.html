@@ -1,0 +1,190 @@
+<header class="masthead">
+  <div class="masthead-inner">
+    <button class="marca" type="button" (click)="vista.set('busqueda')" aria-label="BRW, inicio">BRW<span>.</span></button>
+    <nav aria-label="Navegación principal">
+      <button type="button" (click)="vista.set('busqueda')" [class.activo]="vista() === 'busqueda'">Buscar</button>
+      <button type="button" (click)="vista.set('admin')" [class.activo]="vista() === 'admin'">Administración</button>
+    </nav>
+  </div>
+</header>
+<main>
+  @if (vista() === 'busqueda') {
+    <section aria-labelledby="titulo-busqueda">
+      <h1 id="titulo-busqueda">Búsqueda de archivos</h1>
+      <form class="busqueda-form" (ngSubmit)="buscar()">
+        <label class="sr" for="consulta">Consulta</label>
+        <div class="entrada-busqueda">
+          <input id="consulta" type="search" name="consulta" [(ngModel)]="consulta" (ngModelChange)="programarSugerencias($event)" (keydown.escape)="cerrarSugerencias()" maxlength="300" placeholder="Escribe una consulta" autocomplete="off">
+          @if (sugerencias().length) {
+            <ul class="sugerencias" aria-label="Sugerencias">
+              @for (sugerencia of sugerencias(); track sugerencia) {
+                <li><button type="button" (click)="elegirSugerencia(sugerencia)">{{ sugerencia }}</button></li>
+              }
+            </ul>
+          }
+        </div>
+        <button class="primario" type="submit">Buscar</button>
+      </form>
+      <p class="origen">Usa AND, OR, NOT, paréntesis o comillas para buscar una frase exacta.</p>
+      <label class="control-sinonimos"><input type="checkbox" [ngModel]="sinonimos" (ngModelChange)="cambiarSinonimos($event)"> Expandir sinónimos</label>
+    </section>
+    @if (buscando()) { <p role="status">Buscando…</p> }
+    @if (error()) { <p class="mensaje" role="alert">{{ error() }}</p> }
+    @if (respuesta(); as registro) {
+      @if (registro.correccion) {
+        <p class="correccion">¿Quisiste decir <button type="button" (click)="elegirSugerencia(registro.correccion)">{{ registro.correccion }}</button>?</p>
+      }
+      <div class="resultados-meta">
+        <p class="total" role="status">{{ registro.total }} resultados</p>
+        <a [href]="enlaceXml()" target="_blank" rel="noopener">Ver XML</a>
+      </div>
+      <div class="resultados-layout">
+        <aside aria-label="Filtros">
+          <h2>Filtros</h2>
+          @if (hayFiltros()) {
+            <button type="button" (click)="limpiarFiltros()">Quitar filtros</button>
+          }
+          @for (grupo of grupos; track grupo.clave) {
+            @if (registro.facetas[grupo.clave].length || filtros()[grupo.clave]) {
+              <section class="faceta" [attr.aria-label]="grupo.etiqueta">
+                <h3>{{ grupo.etiqueta }}</h3>
+                @if (filtros()[grupo.clave]; as valor) {
+                  <button type="button" [attr.aria-pressed]="true" (click)="alternarFiltro(grupo.clave, valor)">Quitar {{ valor }}</button>
+                } @else {
+                  @for (opcion of registro.facetas[grupo.clave]; track opcion.valor) {
+                    <button type="button" (click)="alternarFiltro(grupo.clave, opcion.valor)">
+                      <span>{{ opcion.valor }}</span><span>{{ opcion.total }}</span>
+                    </button>
+                  }
+                }
+              </section>
+            }
+          }
+        </aside>
+        <div>
+      <ol class="resultados">
+        @for (doc of registro.resultados; track doc.id) {
+          <li>
+            <div class="origen">{{ doc.dominio || 'Documento' }} @if (doc.categoria) { · {{ doc.categoria }} }</div>
+            <h2>
+              @if (doc.url) { <a [href]="doc.url" target="_blank" rel="noopener noreferrer">{{ doc.titulo }}</a> }
+              @else { {{ doc.titulo }} }
+            </h2>
+            @if (doc.fragmento.length) {
+              @if (doc.fragmento_es_resumen) { <small class="origen">Extracto inicial</small> }
+              <p class="fragmento">@for (parte of doc.fragmento; track $index) {@if (parte.resaltado) {<mark>{{ parte.texto }}</mark>} @else {<ng-container>{{ parte.texto }}</ng-container>}}</p>
+            }
+          </li>
+        }
+      </ol>
+      @if (registro.total > 10) {
+        <nav class="controles" aria-label="Páginas de resultados">
+          <button type="button" (click)="buscar(registro.pagina - 1)" [disabled]="registro.pagina === 1 || buscando()">Anterior</button>
+          <span>Página {{ registro.pagina }}</span>
+          <button type="button" (click)="buscar(registro.pagina + 1)" [disabled]="registro.pagina * 10 >= registro.total || buscando()">Siguiente</button>
+        </nav>
+      }
+        </div>
+      </div>
+    }
+  } @else {
+    <section aria-labelledby="titulo-admin">
+      <h1 id="titulo-admin">Administración</h1>
+      <nav class="admin-tabs" aria-label="Secciones de administración">
+        <button type="button" [class.activo]="pestanaAdmin() === 'rastreo'" [attr.aria-pressed]="pestanaAdmin() === 'rastreo'" (click)="seleccionarPestanaAdmin('rastreo')">Rastreo</button>
+        <button type="button" [class.activo]="pestanaAdmin() === 'importar'" [attr.aria-pressed]="pestanaAdmin() === 'importar'" (click)="seleccionarPestanaAdmin('importar')">Importar</button>
+        <button type="button" [class.activo]="pestanaAdmin() === 'documentos'" [attr.aria-pressed]="pestanaAdmin() === 'documentos'" (click)="seleccionarPestanaAdmin('documentos')">Documentos indexados</button>
+      </nav>
+      @if (pestanaAdmin() === 'rastreo') {
+        <section aria-labelledby="titulo-rastreo">
+          <form class="panel" (ngSubmit)="administrar(true)">
+            <h2 id="titulo-rastreo">Rastreo web</h2>
+            <label for="semilla">URL semilla</label>
+            <input id="semilla" type="url" name="semilla" [(ngModel)]="semilla" required maxlength="2048" placeholder="https://">
+            <div class="controles">
+              <label for="paginas">Máximo de páginas <input id="paginas" type="number" name="paginas" [(ngModel)]="paginas" min="1" max="30" required></label>
+              <label for="profundidad">Profundidad <input id="profundidad" type="number" name="profundidad" [(ngModel)]="profundidad" min="0" max="4" required></label>
+            </div>
+            <div class="controles">
+              <button class="primario" type="submit" [disabled]="administrando() || !semilla">Iniciar rastreo</button>
+              <button type="button" [disabled]="administrando()" (click)="administrar(false)">Actualizar trabajos</button>
+            </div>
+          </form>
+          @if (avisoAdmin()) { <p class="mensaje" role="status">{{ avisoAdmin() }}</p> }
+          @if (trabajos().length) {
+            <h2>Trabajos recientes</h2>
+            <ul class="resultados">
+              @for (trabajo of trabajos(); track trabajo.id) {
+                <li>
+                  <strong>{{ trabajo.estado.replace('_', ' ') }}</strong>
+                  <div class="origen">{{ trabajo.semilla }}</div>
+                  <p>{{ trabajo.documentos }} indexados · {{ trabajo.excluidas_robots }} excluidos por robots.txt</p>
+                  @for (fallo of trabajo.errores; track $index) {
+                    <p class="mensaje">{{ fallo.error }} · {{ fallo.url }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @else if (pestanaAdmin() === 'importar') {
+        <section aria-labelledby="titulo-importar">
+          <form class="panel" (ngSubmit)="importar()">
+            <h2 id="titulo-importar">Importar archivo</h2>
+            <label for="archivo">PDF, DOCX, XLSX o PPTX (hasta 500 MiB)</label>
+            <input id="archivo" type="file" (change)="seleccionarArchivo($event)" accept=".pdf,.docx,.xlsx,.pptx">
+            <label for="categoriaArchivo">Categoría del archivo</label>
+            <input id="categoriaArchivo" name="categoriaArchivo" [(ngModel)]="categoriaArchivo" maxlength="80">
+            <label for="idiomaArchivo">Código de idioma</label>
+            <input id="idiomaArchivo" name="idiomaArchivo" [(ngModel)]="idiomaArchivo" required pattern="[A-Za-z]{2,3}">
+            <button class="primario" type="submit" [disabled]="importando() || !archivo">Importar</button>
+            @if (avisoArchivo()) { <p class="mensaje" role="status">{{ avisoArchivo() }}</p> }
+          </form>
+        </section>
+      } @else {
+        <section aria-labelledby="titulo-documentos">
+          <div class="documentos-heading">
+            <div>
+              <h2 id="titulo-documentos">Archivos indexados</h2>
+              <p class="origen">Incluye archivos importados, páginas rastreadas y corpus de demostración.</p>
+              <p class="origen">{{ totalDocumentos() }} documentos en el índice</p>
+            </div>
+            <button type="button" [disabled]="cargandoDocumentos()" (click)="cargarDocumentos(paginaDocumentosActual())">Actualizar</button>
+          </div>
+          @if (cargandoDocumentos()) { <p role="status">Cargando documentos…</p> }
+          @if (avisoDocumentos()) { <p class="mensaje" role="alert">{{ avisoDocumentos() }}</p> }
+          @if (!cargandoDocumentos() && !avisoDocumentos() && documentosIndexados().length === 0) {
+            <p>Aún no hay documentos indexados.</p>
+          }
+          @if (documentosIndexados().length) {
+            <ul class="resultados documentos-indexados">
+              @for (documento of documentosIndexados(); track documento.id) {
+                <li>
+                  <h3>
+                    @if (documento.url) {
+                      <a [href]="documento.url" target="_blank" rel="noopener noreferrer">{{ documento.titulo }}</a>
+                    } @else { {{ documento.titulo }} }
+                  </h3>
+                  <div class="documento-meta">
+                    <span>{{ documento.dominio || 'Sin origen' }}</span>
+                    @if (documento.tipo) { <span>Formato: {{ documento.tipo }}</span> }
+                    @if (documento.categoria) { <span>Categoría: {{ documento.categoria }}</span> }
+                    @if (documento.idioma) { <span>Idioma: {{ documento.idioma }}</span> }
+                    @if (documento.indexado) { <span>Indexado: {{ documento.indexado }}</span> }
+                  </div>
+                </li>
+              }
+            </ul>
+            @if (totalPaginasDocumentos() > 1) {
+              <nav class="controles" aria-label="Páginas de documentos">
+                <button type="button" (click)="cargarDocumentos(paginaDocumentosActual() - 1)" [disabled]="cargandoDocumentos() || paginaDocumentosActual() === 1">Anterior</button>
+                <span>Página {{ paginaDocumentosActual() }} de {{ totalPaginasDocumentos() }}</span>
+                <button type="button" (click)="cargarDocumentos(paginaDocumentosActual() + 1)" [disabled]="cargandoDocumentos() || paginaDocumentosActual() >= totalPaginasDocumentos()">Siguiente</button>
+              </nav>
+            }
+          }
+        </section>
+      }
+    </section>
+  }
+</main>
